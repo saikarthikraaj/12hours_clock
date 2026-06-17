@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>12-Hour Clock</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #0b1a2e, #1a2f44);
+            padding: 20px;
+        }
+
+        .clock-container {
+            background: linear-gradient(145deg, #1a2f44, #0b1a2e);
+            padding: 40px 44px 48px;
+            border-radius: 60px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            text-align: center;
+            max-width: 520px;
+            width: 100%;
+        }
+
+        /* ---------- CLOCK TITLE ---------- */
+        .clock-title {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* ---------- ANALOG CLOCK ---------- */
+        .analog-clock {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 24px;
+        }
+
+        .analog-clock svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .clock-face {
+            fill: #132433;
+            stroke: rgba(255, 255, 255, 0.08);
+            stroke-width: 2;
+        }
+
+        /* Hour markers */
+        .marker {
+            stroke: rgba(255, 255, 255, 0.15);
+            stroke-width: 2;
+        }
+
+        .marker.major {
+            stroke: rgba(255, 255, 255, 0.4);
+            stroke-width: 3;
+        }
+
+        .marker-text {
+            fill: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            text-anchor: middle;
+            dominant-baseline: central;
+        }
+
+        /* Clock hands */
+        .hand {
+            stroke-linecap: round;
+            transition: all 0.05s linear;
+        }
+
+        .hand-hour {
+            stroke: #ffffff;
+            stroke-width: 4;
+        }
+
+        .hand-minute {
+            stroke: #c0d0e0;
+            stroke-width: 2.5;
+        }
+
+        .hand-second {
+            stroke: #f5576c;
+            stroke-width: 1.5;
+        }
+
+        .center-dot {
+            fill: #f5576c;
+        }
+
+        .center-dot-outer {
+            fill: rgba(255, 255, 255, 0.15);
+        }
+
+        /* ---------- DIGITAL DISPLAY ---------- */
+        .digital-display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 40px;
+            padding: 14px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .digital-time {
+            font-size: 2.8rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 2px;
+            color: #ffffff;
+            font-family: 'Inter', monospace;
+            line-height: 1.1;
+        }
+
+        .digital-time .seconds {
+            font-size: 1.6rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.4);
+            margin-left: 2px;
+        }
+
+        .digital-time .ampm {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #feca57;
+            margin-left: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ---------- DATE DISPLAY ---------- */
+        .date-display {
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            margin-bottom: 18px;
+        }
+
+        .date-display .day-name {
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+        }
+
+        /* ---------- BUTTONS ---------- */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.7rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: 0.25s ease;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn.active {
+            background: rgba(254, 202, 87, 0.15);
+            color: #feca57;
+            border-color: rgba(254, 202, 87, 0.2);
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 480px) {
+            .clock-container {
+                padding: 24px 20px 32px;
+                border-radius: 40px;
+            }
+
+            .analog-clock {
+                width: 160px;
+                height: 160px;
+            }
+
+            .digital-time {
+                font-size: 2.2rem;
+            }
+
+            .digital-time .seconds {
+                font-size: 1.2rem;
+            }
+
+            .digital-time .ampm {
+                font-size: 1rem;
+            }
+
+            .btn {
+                font-size: 0.6rem;
+                padding: 6px 14px;
+            }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            .analog-clock {
+                width: 190px;
+                height: 190px;
+            }
+            .digital-time {
+                font-size: 2.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="clock-container">
+
+        <div class="clock-title">⏱️ Live Clock</div>
+
+        <!-- ====== ANALOG CLOCK ====== -->
+        <div class="analog-clock" id="analogClock">
+            <svg viewBox="0 0 220 220">
+                <!-- Face -->
+                <circle class="clock-face" cx="110" cy="110" r="100" />
+
+                <!-- Hour markers -->
+                <g id="markers"></g>
+
+                <!-- Hands -->
+                <line class="hand hand-hour" id="hourHand" x1="110" y1="110" x2="110" y2="40" />
+                <line class="hand hand-minute" id="minuteHand" x1="110" y1="110" x2="110" y2="30" />
+                <line class="hand hand-second" id="secondHand" x1="110" y1="110" x2="110" y2="20" />
+
+                <!-- Center dots -->
+                <circle class="center-dot-outer" cx="110" cy="110" r="10" />
+                <circle class="center-dot" cx="110" cy="110" r="4" />
+            </svg>
+        </div>
+
+        <!-- ====== DIGITAL DISPLAY ====== -->
+        <div class="digital-display">
+            <span class="digital-time" id="digitalTime">
+                <span id="hours">12</span>
+                <span style="color:rgba(255,255,255,0.3);">:</span>
+                <span id="minutes">00</span>
+                <span class="seconds" id="seconds">00</span>
+                <span class="ampm" id="ampm">AM</span>
+            </span>
+        </div>
+
+        <!-- ====== DATE ====== -->
+        <div class="date-display" id="dateDisplay">
+            <span class="day-name" id="dayName">Monday</span>
+            <span id="fullDate">, 18 June 2026</span>
+        </div>
+
+        <!-- ====== BUTTONS ====== -->
+        <div class="btn-row">
+            <button class="btn" id="toggleSecondsBtn">⏱️ Seconds</button>
+            <button class="btn" id="toggleAnalogBtn">🔄 Analog</button>
+            <button class="btn" id="resetBtn">⟳ Reset</button>
+        </div>
+
+    </div>
+
+    <script>
+        // ---------- DOM REFS ----------
+        const hourHand = document.getElementById('hourHand');
+        const minuteHand = document.getElementById('minuteHand');
+        const secondHand = document.getElementById('secondHand');
+        const markersGroup = document.getElementById('markers');
+
+        const hoursSpan = document.getElementById('hours');
+        const minutesSpan = document.getElementById('minutes');
+        const secondsSpan = document.getElementById('seconds');
+        const ampmSpan = document.getElementById('ampm');
+        const dayNameSpan = document.getElementById('dayName');
+        const fullDateSpan = document.getElementById('fullDate');
+
+        const toggleSecondsBtn = document.getElementById('toggleSecondsBtn');
+        const toggleAnalogBtn = document.getElementById('toggleAnalogBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // ---------- STATE ----------
+        let showSeconds = true;
+        let showAnalog = true;
+
+        // ---------- BUILD MARKERS ----------
+        function buildMarkers() {
+            markersGroup.innerHTML = '';
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * 30) - 90;
+                const rad = angle * (Math.PI / 180);
+                const isMajor = i % 3 === 0;
+                const outerR = isMajor ? 88 : 92;
+                const innerR = isMajor ? 76 : 84;
+
+                const x1 = 110 + outerR * Math.cos(rad);
+                const y1 = 110 + outerR * Math.sin(rad);
+                const x2 = 110 + innerR * Math.cos(rad);
+                const y2 = 110 + innerR * Math.sin(rad);
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', x1);
+                line.setAttribute('y1', y1);
+                line.setAttribute('x2', x2);
+                line.setAttribute('y2', y2);
+                line.setAttribute('class', isMajor ? 'marker major' : 'marker');
+                markersGroup.appendChild(line);
+
+                // Numbers for major markers
+                if (isMajor) {
+                    const numR = 64;
+                    const nx = 110 + numR * Math.cos(rad);
+                    const ny = 110 + numR * Math.sin(rad);
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', nx);
+                    text.setAttribute('y', ny);
+                    text.setAttribute('class', 'marker-text');
+                    text.textContent = (i === 0) ? '12' : i;
+                    markersGroup.appendChild(text);
+                }
+            }
+        }
+        buildMarkers();
+
+        // ---------- UPDATE CLOCK ----------
+        function updateClock() {
+            const now = new Date();
+
+            // --- Analog ---
+            if (showAnalog) {
+                const h = now.getHours() % 12;
+                const m = now.getMinutes();
+                const s = now.getSeconds();
+
+                const hourDeg = (h * 30) + (m * 0.5) + (s * 0.00833);
+                const minuteDeg = (m * 6) + (s * 0.1);
+                const secondDeg = s * 6;
+
+                hourHand.setAttribute('transform', `rotate(${hourDeg}, 110, 110)`);
+                minuteHand.setAttribute('transform', `rotate(${minuteDeg}, 110, 110)`);
+                secondHand.setAttribute('transform', `rotate(${secondDeg}, 110, 110)`);
+                secondHand.style.display = showSeconds ? 'block' : 'none';
+            }
+
+            // --- Digital ---
+            let hours = now.getHours();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12; // Convert to 12-hour format
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            hoursSpan.textContent = hours;
+            minutesSpan.textContent = minutes;
+            secondsSpan.textContent = seconds;
+            ampmSpan.textContent = ampm;
+
+            // Show/hide seconds in digital
+            secondsSpan.style.display = showSeconds ? 'inline' : 'none';
+            if (!showSeconds) {
+                // Remove the colon after minutes when seconds hidden
+                // We keep the colon but hide the seconds
+            }
+
+            // --- Date ---
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const months = ['January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+            dayNameSpan.textContent = days[now.getDay()];
+            fullDateSpan.textContent = `, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+        }
+
+        // ---------- TOGGLE FUNCTIONS ----------
+        function toggleSeconds() {
+            showSeconds = !showSeconds;
+            toggleSecondsBtn.classList.toggle('active');
+            toggleSecondsBtn.textContent = showSeconds ? '⏱️ Seconds' : '⏱️ Hidden';
+            updateClock();
+        }
+
+        function toggleAnalog() {
+            showAnalog = !showAnalog;
+            toggleAnalogBtn.classList.toggle('active');
+            toggleAnalogBtn.textContent = showAnalog ? '🔄 Analog' : '🔄 Hidden';
+            document.getElementById('analogClock').style.display = showAnalog ? 'block' : 'none';
+            updateClock();
+        }
+
+        function resetClock() {
+            // Reset to default state: seconds visible, analog visible
+            showSeconds = true;
+            showAnalog = true;
+            toggleSecondsBtn.classList.remove('active');
+            toggleSecondsBtn.textContent = '⏱️ Seconds';
+            toggleAnalogBtn.classList.remove('active');
+            toggleAnalogBtn.textContent = '🔄 Analog';
+            document.getElementById('analogClock').style.display = 'block';
+            updateClock();
+        }
+
+        // ---------- EVENT LISTENERS ----------
+        toggleSecondsBtn.addEventListener('click', toggleSeconds);
+        toggleAnalogBtn.addEventListener('click', toggleAnalog);
+        resetBtn.addEventListener('click', resetClock);
+
+        // ---------- INIT ----------
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // Start with seconds visible
+        toggleSecondsBtn.classList.remove('active');
+        toggleAnalogBtn.classList.remove('active');
+
+        console.log('✅ 12-Hour Clock running');
+    </script>
+
+</body>
+</html>
